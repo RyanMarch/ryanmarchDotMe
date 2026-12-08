@@ -3,6 +3,7 @@ import { myProjects as allProjects } from './project-data.js?v=2';
 // A project with `unpublished: true` stays in the data file but is hidden from the site.
 const myProjects = allProjects.filter(p => !p.unpublished);
 import { buildImageSrcset } from './image-utils.js';
+import { pickNextProject } from './related-projects.js';
 import { initializeCustomAudioPlayers } from './audio-player.js?v=2';
 import { initializeLightbox, setupContentClicks } from './lightbox.js?v=1';
 import { initClearTechBrochure } from './brochure.js?v=1';
@@ -515,6 +516,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // === SPA ROUTER ===
 
+    // Write-ups opened during this visit, so the "Keep exploring" card keeps moving forward
+    const seenProjects = new Set();
+
     async function loadProject(projectId) {
         const rawProject = myProjects.find(p => p.id === projectId);
         if (!rawProject) { navigateHome(false); return; }
@@ -579,6 +583,23 @@ document.addEventListener('DOMContentLoaded', () => {
             const tagsHtml = `<div class="tag-list project-detail-tags">${buildTagsHtml(project.tags)}</div>`;
 
             // 6. Build Footer
+            seenProjects.add(projectId);
+            const next = pickNextProject(myProjects, projectId, seenProjects);
+            let moreHtml = '';
+            if (next) {
+                const responsive = buildImageSrcset(next);
+                const srcset = responsive ? ` srcset="${responsive.srcset}" sizes="120px"` : '';
+                const thumb = next.image ? `<img src="/${next.image.replace(/^\/+/, '')}"${srcset} alt="" loading="lazy">` : '';
+                moreHtml = `<a href="/project/${next.id}/" class="next-project" data-project-id="${next.id}">
+        ${thumb}
+        <span class="next-project-text">
+            <span class="next-project-label">Keep exploring</span>
+            <strong>${next.title}</strong>
+            <span>${normalizeProject(next).subtitle || ''}</span>
+        </span>
+    </a>`;
+            }
+
             let footerHtml = '';
             if (project.actionUrl || project.sourceUrl) {
                 footerHtml += '<hr class="project-detail-footer-divider">\n<div class="project-detail-footer-actions" id="project-detail-footer-actions">\n';
@@ -594,9 +615,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2 2v-7h-2v7z"/></svg>
     </a>\n`;
                 }
-                footerHtml += '    <a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>\n</div>';
+                footerHtml += `    ${moreHtml}\n    <a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>\n</div>`;
             } else {
-                footerHtml = '<div class="project-detail-footer-actions"><a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a></div>';
+                footerHtml = `<div class="project-detail-footer-actions">${moreHtml}<a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a></div>`;
             }
 
             // 7. Inject everything
@@ -625,6 +646,15 @@ document.addEventListener('DOMContentLoaded', () => {
             backBtns.forEach(b => b.addEventListener('click', (e) => {
                 e.preventDefault();
                 navigateHome();
+            }));
+
+            projectDetailArea.querySelectorAll('.next-project').forEach(link => link.addEventListener('click', (e) => {
+                // Leave open-in-new-tab clicks to the browser
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                history.replaceState({ scrollY: window.scrollY }, '', window.location.href);
+                history.pushState(null, '', link.getAttribute('href'));
+                loadProject(link.dataset.projectId);
             }));
 
             // Notify global audio of current project route

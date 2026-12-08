@@ -1778,6 +1778,88 @@ body.standalone-page {
     width: 100%;
 }
 
+.project-detail-content a.next-project {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+/* Like the home cards: the card stays still and only its "Read More"-style line reacts */
+.project-detail-content a.next-project:not(.project-btn):hover {
+    text-decoration: none;
+}
+
+.project-detail-content a.next-project:hover .next-project-label,
+.project-detail-content a.next-project:focus-visible .next-project-label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.next-project-label::after {
+    content: "\2192";
+    display: inline-block;
+    margin-left: 0.35em;
+    transition: transform 0.25s ease;
+}
+
+.next-project:hover .next-project-label::after,
+.next-project:focus-visible .next-project-label::after {
+    transform: translateX(3px);
+}
+
+.project-detail-content a.next-project img {
+    flex: 0 0 120px;
+    width: 120px;
+    height: 80px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    box-shadow: none;
+    object-fit: contain;
+}
+
+.next-project-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.project-detail-content .next-project-text span:last-child {
+    color: var(--text-secondary);
+}
+
+.next-project-text strong {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.next-project-label {
+    color: var(--accent-color);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 500px) {
+    .project-detail-content a.next-project {
+        gap: 0.9rem;
+    }
+
+    .project-detail-content a.next-project img {
+        flex-basis: 80px;
+        width: 80px;
+        height: 64px;
+    }
+}
+
 /* --- Project Gallery (CSS Scroll Snap) --- */
 
 .project-gallery {
