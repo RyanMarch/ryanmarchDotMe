@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildSitemapXml, getGitLastMod } from '../scripts/sitemap-generator.js';
+import { buildSitemapXml, ensureFullHistory, getGitLastMod } from '../scripts/sitemap-generator.js';
 
 describe('Sitemap XML Generation Tests', () => {
     const dummyProjects = [
@@ -47,5 +47,29 @@ describe('Sitemap XML Generation Tests', () => {
         // Test with a non-existent path to trigger the git execution error fallback
         const result = getGitLastMod('non-existent-file-path-xyz.html', fallback);
         expect(result).toBe(fallback);
+    });
+
+    it('should omit lastmod when no trustworthy date exists', () => {
+        const xml = buildSitemapXml(dummyProjects, '2026-06-15', () => null);
+        expect(xml).not.toContain('<lastmod>');
+        expect(xml).toContain('<loc>https://ryanmarch.me/project/project-with-details/</loc>');
+    });
+
+    it('should fetch the full history of a shallow clone before trusting dates', () => {
+        let shallow = true;
+        const run = vi.fn((command) => {
+            if (command.startsWith('git fetch')) shallow = false;
+            return String(shallow);
+        });
+        expect(ensureFullHistory(run)).toBe(true);
+        expect(run).toHaveBeenCalledWith('git fetch --unshallow --quiet', expect.anything());
+    });
+
+    it('should not trust dates when a shallow clone cannot be completed', () => {
+        const run = (command) => {
+            if (command.startsWith('git fetch')) throw new Error('offline');
+            return 'true';
+        };
+        expect(ensureFullHistory(run)).toBe(false);
     });
 });
