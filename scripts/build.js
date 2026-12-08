@@ -19,6 +19,7 @@ export const filesToMinify = [
   { path: 'assets/js/project-data.js', loader: 'js' },
   { path: 'assets/js/admin-project-parser.js', loader: 'js' },
   { path: 'assets/js/image-utils.js', loader: 'js' },
+  { path: 'assets/js/related-projects.js', loader: 'js' },
   { path: 'assets/js/global-audio.js', loader: 'js' },
   { path: 'assets/js/audio-player.js', loader: 'js' },
   { path: 'assets/js/mini-player.js', loader: 'js' },
