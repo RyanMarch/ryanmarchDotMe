@@ -1,5 +1,46 @@
 export const myProjects = [
     {
+        id: "mealeasy",
+        title: "Mealeasy",
+        subtitle: "Meal prep tool with recipe library, one timeline for every appliance, shopping list, and fridge tracking.",
+        seoTitle: "Mealeasy - Local-First Meal Prep & Cooking Planner",
+        seoDescription: "Plan meal prep locally: pick recipes, build a grocery list, cook multiple dishes on one timeline with timers, and track stored meals.",
+        tags: [
+            { label: "Recently Updated", color: "gold" },
+            { label: "Cooking", color: "purple" },
+            { label: "Web App", color: "teal" }
+        ],
+        image: "content/mealeasy/images/card.avif",
+        imageWidth: 1200,
+        imageHeight: 790,
+        imageWidths: [360, 640, 1200],
+        ogImage: "content/mealeasy/images/og.jpg",
+        actionText: "Launch Mealeasy",
+        actionUrl: "https://mealeasy.ryanmarch.me",
+        hasExtendedContent: true,
+        showLaunchButton: true
+    },
+    {
+        id: "porchlight",
+        title: "Porchlight",
+        subtitle: "A website and built-in visual editor for volunteer-run community groups.",
+        seoTitle: "Porchlight - Website & Visual Editor for Community Groups",
+        seoDescription: "A website framework and visual editor for volunteer-run groups. Update pages with live preview, manage meetings and news, and host for $0 a month.",
+        tags: [
+            { label: "Recently Updated", color: "gold" },
+            { label: "Community", color: "purple" },
+            { label: "Project", color: "gray" },
+            { label: "Web App", color: "teal", priority: "low" }
+        ],
+        image: "content/porchlight/images/card.avif",
+        imageWidth: 1200,
+        imageHeight: 778,
+        imageWidths: [360, 640, 1200],
+        ogImage: "content/porchlight/images/og.jpg",
+        hasExtendedContent: true,
+        showLaunchButton: false
+    },
+    {
         id: "ledger",
         title: "Ledger",
         subtitle: "Private, local-first personal finance tracker for one person or a couple.",
@@ -8,8 +49,7 @@ export const myProjects = [
         tags: [
             { label: "Recently Updated", color: "gold" },
             { label: "Finance", color: "purple" },
-            { label: "Project", color: "gray" },
-            { label: "Web App", color: "teal", priority: "low" }
+            { label: "Web App", color: "teal" }
         ],
         image: "content/ledger/images/card.avif",
         imageWidth: 1200,
