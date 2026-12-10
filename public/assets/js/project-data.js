@@ -1,5 +1,27 @@
 export const myProjects = [
     {
+        id: "mealeasy",
+        title: "Mealeasy",
+        subtitle: "Local-first meal prep planner with unified multi-appliance timelines and fridge tracking.",
+        seoTitle: "Mealeasy - Local-First Meal Prep & Cooking Planner",
+        seoDescription: "Plan meal prep locally: pick recipes, build a grocery list, merge multi-appliance steps onto one cooking timeline with timers, and track stored meals.",
+        tags: [
+            { label: "Recently Updated", color: "gold" },
+            { label: "Cooking", color: "purple" },
+            { label: "Project", color: "gray" },
+            { label: "Web App", color: "teal", priority: "low" }
+        ],
+        image: "content/mealeasy/images/card.avif",
+        imageWidth: 1200,
+        imageHeight: 759,
+        imageWidths: [360, 640, 1200],
+        ogImage: "content/mealeasy/images/og.jpg",
+        actionText: "Launch Mealeasy",
+        actionUrl: "https://mealeasy.ryanmarch.me",
+        hasExtendedContent: true,
+        showLaunchButton: true
+    },
+    {
         id: "ledger",
         title: "Ledger",
         subtitle: "Private, local-first personal finance tracker for one person or a couple.",
