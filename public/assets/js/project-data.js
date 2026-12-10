@@ -13,7 +13,7 @@ export const myProjects = [
         ],
         image: "content/porchlight/images/card.avif",
         imageWidth: 1200,
-        imageHeight: 750,
+        imageHeight: 778,
         imageWidths: [360, 640, 1200],
         ogImage: "content/porchlight/images/og.jpg",
         hasExtendedContent: true,

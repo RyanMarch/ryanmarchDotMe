@@ -4,6 +4,31 @@
 
 <h4 id="the-product" class="section-divider"><span>The Product</span></h4>
 
+<div style="display: flex; justify-content: center; margin: 1.5rem 0 0;">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 88" role="img" aria-label="Porchlight" class="dark-only"
+        style="width: 240px; max-width: 100%; height: auto;">
+        <g transform="translate(-6 7) scale(0.62)">
+            <circle cx="71" cy="43" r="32" fill="#fef3c7" fill-opacity="0.13" />
+            <rect x="27" y="18" width="14" height="84" rx="7" fill="#2dd4bf" />
+            <circle cx="71" cy="43" r="23" fill="#e89b2c" />
+            <circle cx="71" cy="43" r="8.5" fill="#fef3c7" />
+        </g>
+        <text x="72" y="57" font-family="Georgia, 'Times New Roman', Times, serif" font-size="44" font-weight="700"
+            letter-spacing="-0.6" fill="#f8fafc">Porchlight</text>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 88" role="img" aria-label="Porchlight" class="light-only"
+        style="width: 240px; max-width: 100%; height: auto;">
+        <g transform="translate(-6 7) scale(0.62)">
+            <circle cx="71" cy="43" r="32" fill="#e89b2c" fill-opacity="0.20" />
+            <rect x="27" y="18" width="14" height="84" rx="7" fill="#0f766e" />
+            <circle cx="71" cy="43" r="23" fill="#e89b2c" />
+            <circle cx="71" cy="43" r="8.5" fill="#fef3c7" />
+        </g>
+        <text x="72" y="57" font-family="Georgia, 'Times New Roman', Times, serif" font-size="44" font-weight="700"
+            letter-spacing="-0.6" fill="#16202a">Porchlight</text>
+    </svg>
+</div>
+
 <div class="project-gallery">
     <div class="gallery-item is-hero">
         <picture>
@@ -28,7 +53,7 @@
 
 <p>
     It started as a site built for a local community organization and is now a reusable framework for future
-    community sites. The screenshots below show a fictional sample group, Maple Hollow Neighbors, used to demonstrate
+    community sites. The screenshots here show a fictional sample group, Maple Hollow Neighbors, used to demonstrate
     the framework.
 </p>
 
@@ -42,9 +67,9 @@
 </p>
 
 <p>
-    I set a clear bar for the editor: any board member should be able to open <code>/admin</code>, sign in easily, and
-    finish a routine update in under a minute. The whole experience is meant to feel as unthreatening as a shared drive,
-    with plain labels, live feedback, and no code needed.
+    I set a clear bar for the editor: any board member should be able to open <code>/admin</code> and finish a
+    routine update in under a minute. The whole experience is meant to feel as unthreatening as a shared drive, with
+    plain labels and live feedback.
 </p>
 
 <h4 id="key-features" class="section-divider"><span>Key Features</span></h4>
@@ -83,7 +108,7 @@
 
 <p>
     <strong>Volunteer-First Dashboard:</strong> Signing in opens a simple starting screen focused on what volunteers
-    actually come to do. A countdown highlights the next monthly meeting alongside plain-language shortcuts to post a
+    actually come to do. A countdown shows the next monthly meeting alongside plain-language shortcuts to post a
     photo, add a news update, update a speaker, add an event or page, or manage who can edit. A compact status column
     tracks newsletter drafts, upcoming dates, basic traffic numbers, and a site health check-up.
 </p>
@@ -104,7 +129,7 @@
 <hr class="project-detail-footer-divider">
 
 <p>
-    <strong>Simple Sections, Custom Pages &amp; Theme Controls:</strong> Add new pages from scratch, pick one-column or
+    <strong>Custom Pages, Layouts, &amp; Style Controls:</strong> Add new pages from scratch, pick one-column or
     two-column layouts, choose whether each page appears in the top menu, and save pages as drafts or schedule them for
     a future publish date. Pages are assembled from simple sections: text, highlighted callouts, photo beside
     text, photo galleries, YouTube or Vimeo video, questions and answers, and dividers.
@@ -131,7 +156,7 @@
         <picture>
             <source type="image/avif" srcset="content/porchlight/images/theme.avif">
             <img src="content/porchlight/images/theme.png"
-                alt="Colors and fonts editor showing color pickers and font selectors beside the live site preview"
+                alt="Colors and fonts editor showing preset style cards and color pickers beside the live site preview"
                 class="aspect-auto" loading="lazy">
         </picture>
         <div class="gallery-caption">Colors and self-hosted fonts update across the live preview, with automatic
@@ -142,10 +167,10 @@
 <hr class="project-detail-footer-divider">
 
 <p>
-    <strong>Monthly Meetings &amp; Calendar Feed:</strong> A shared meeting engine drives the Home page, Get Involved,
-    and a subscribable <code>.ics</code> calendar feed from one place. After a scheduled meeting starts, the next
-    month's date takes its place automatically. From a single screen, board members can set the guest speaker and topic,
-    move or cancel one meeting for a holiday or room change, or adjust the recurring schedule.
+    <strong>Monthly Meetings &amp; Calendar Feed:</strong> A shared meeting schedule drives both the website and a
+    subscribable <code>.ics</code> calendar feed from one place. After a meeting starts, the next month's date takes
+    its place automatically. From one screen, board members can set the guest speaker and topic, move or cancel a
+    meeting for a holiday, or adjust the recurring schedule.
 </p>
 
 <div class="project-gallery">
@@ -165,10 +190,9 @@
 
 <p>
     <strong>News Posts, Newsletter Imports &amp; Built-In Help:</strong> Groups can write news updates directly or turn
-    weekly email newsletters into clean, searchable web articles with monthly archives and an RSS feed. Imported email
-    images are copied locally so visitor browsers never contact the email service, and automated screening strips
-    personal street addresses, phone numbers, and private emails before drafts are saved. Every editor screen also links
-    to a built-in, searchable Help Center at <code>/admin/help/</code>.
+    weekly email newsletters into a collection of searchable web articles with monthly archives and an RSS feed.
+    Imported email images are copied locally, and automated screening strips personal street addresses, phone numbers,
+    and private emails before drafts are saved. Every editor screen also links to a built-in, searchable Help Center.
 </p>
 
 <div class="project-gallery">
@@ -232,10 +256,10 @@
 <h4 id="product-decisions" class="section-divider"><span>Product Decisions</span></h4>
 
 <p>
-    Every screen is organized around pages and volunteer tasks instead of collections or Git concepts. Board members
-    never touch branches, commits, or markdown syntax unless they want to. Edits stay staged until you review a summary
-    of every changed item and publish, concurrent edits are caught before saving, and Recent changes includes a
-    one-click Undo option.
+    Every screen is organized around pages and volunteer tasks so board members can make updates right inside the admin
+    without touching code. Edits stay staged until a user decides to publish, concurrent edits are caught before
+    saving with built-in conflict resolution, and Recent changes includes a one-click Undo option to roll back
+    mistakes.
 </p>
 
 <p>
@@ -245,16 +269,53 @@
 </p>
 
 <p>
-    Avoiding lock-in mattered just as much for a volunteer group whose leadership rotates every year or two. An automated
-    monthly export bundles every page, news post, photo, built HTML file, and a WordPress import file into a single
-    downloadable archive so the organization always owns a complete copy of its site.
+    Avoiding lock-in matters for any site, but especially for a volunteer group whose leadership rotates every year or
+    two. An automated monthly export bundles every page, news post, photo, built HTML file, and a WordPress import file
+    into a single downloadable archive so the organization always owns a complete copy of its site.
 </p>
 
 <p>
-    Keeping the site private also helped keep hosting free. Serving self-hosted fonts, mirroring newsletter images
-    locally, and rendering social links without tracking embeds keeps pages fast and free of third-party cookies while
-    staying within Cloudflare's free tier.
+    Respecting privacy also remained a top goal. Porchlight serves self-hosted fonts, copies newsletter images locally,
+    and renders social profiles as plain links without tracking embeds, which keeps pages fast and free of third-party
+    cookies.
 </p>
+
+<h4 id="brand-and-logo" class="section-divider"><span>Brand &amp; Logo</span></h4>
+
+<p>
+    Porchlight needed a lightweight mark for the editor, Help Center, sign-in screens, and alert emails. It had to stay
+    out of the way of each community group's own logo and avoid looking like a rounded-square app icon.
+</p>
+
+<p>
+    I tried literal fixtures like a wall sconce and a lit archway, plus a hooded "P" lantern, before settling on a
+    simpler geometric mark. The final version puts a warm glowing orb beside a vertical post that doubles as a text
+    cursor, matched with a Georgia serif wordmark and a circular badge for auth screens.
+</p>
+
+<div class="project-gallery grid-view">
+    <div class="gallery-item">
+        <img src="content/porchlight/images/logo-draft-sconce.svg"
+            alt="Early Porchlight logo draft showing a wall sconce casting a beam" loading="lazy">
+        <div class="gallery-caption">Early draft: wall sconce (read like a helicopter when small).</div>
+    </div>
+    <div class="gallery-item">
+        <img src="content/porchlight/images/logo-draft-arch.svg"
+            alt="Early Porchlight logo draft showing an illuminated archway" loading="lazy">
+        <div class="gallery-caption">Early draft: lit archway (looked more like a cave than a porch).</div>
+    </div>
+    <div class="gallery-item">
+        <img src="content/porchlight/images/logo-draft-hooded-p.svg"
+            alt="Runner-up Porchlight logo draft showing a hooded P lantern with a downward beam" loading="lazy">
+        <div class="gallery-caption">Runner-up: hooded "P" lantern (harder to read at 16px).</div>
+    </div>
+    <div class="gallery-item">
+        <img src="content/porchlight/images/logo-final.svg"
+            alt="Final Porchlight logo mark showing a teal vertical cursor post beside a glowing ochre orb"
+            loading="lazy">
+        <div class="gallery-caption">Final mark: glowing orb beside a text-cursor post forming a "P".</div>
+    </div>
+</div>
 
 <h4 id="technical-details" class="section-divider"><span>Technical Details</span></h4>
 
@@ -264,16 +325,15 @@
 
 <ul class="help-list">
     <li><strong>Static-First Stack:</strong> Built with Astro (<code>output: 'static'</code>) and Tailwind CSS with
-        zero client-side UI frameworks. All copy, lists, meetings, news posts, and theme settings live as plain JSON
-        files committed atomically to GitHub.</li>
-    <li><strong>Custom Visual Editor:</strong> Written with zero extra npm dependencies around a single declarative
-        schema. Client-side photo processing resizes photos and strips EXIF location data before upload, while the live
-        preview compiles and patches the real templates in the browser and degrades gracefully to click-to-edit outlines
-        if needed.</li>
-    <li><strong>Cloudflare Worker &amp; Access:</strong> One Worker serves the static site, handles authenticated save
-        and undo APIs, and runs scheduled Cron triggers for newsletter checks, midnight scheduled-post rebuilds, and
-        monthly exports. Cloudflare Access handles Google and one-time email code sign-in for up to 50 editors at $0 a
-        month without requiring GitHub accounts.</li>
+        no client-side UI frameworks. All copy, lists, meetings, news posts, and theme settings live as plain JSON
+        files.</li>
+    <li><strong>Custom Visual Editor:</strong> Written around a single declarative schema. Client-side photo processing
+        resizes photos and strips EXIF location data before upload, while the live preview compiles and patches the real
+        templates in the browser.</li>
+    <li><strong>Cloudflare Worker &amp; Access:</strong> One Worker serves the static site and handles authenticated
+        save and undo APIs, along with scheduled Cron jobs for newsletter checks, future-dated posts, and monthly
+        exports. Cloudflare Access handles Google and one-time email code sign-in for up to 50 editors at $0 a month
+        without requiring GitHub accounts.</li>
     <li><strong>Search &amp; Feeds:</strong> Every publish regenerates <code>/sitemap.xml</code>,
         <code>/rss.xml</code>, <code>/calendar.ics</code>, structured JSON-LD for meetings and articles, and a small
         client-side news search index, while keeping drafts, future-dated pages, and <code>/admin</code> out of search
@@ -282,6 +342,6 @@
 </ul>
 
 <p>
-    Built first for one local civic group, Porchlight is now packaged as a reusable framework so other volunteer
-    organizations can launch and run a site the same way.
+    If you help run a local volunteer group and are curious about how Porchlight works or want to try it for your
+    organization, feel free to reach out.
 </p>
