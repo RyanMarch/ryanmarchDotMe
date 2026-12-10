@@ -1,5 +1,25 @@
 export const myProjects = [
     {
+        id: "porchlight",
+        title: "Porchlight",
+        subtitle: "A website and built-in visual editor for volunteer-run community groups.",
+        seoTitle: "Porchlight - Website & Visual Editor for Community Groups",
+        seoDescription: "A website framework and visual editor for volunteer-run groups. Update pages with live preview, manage meetings and news, and host for $0 a month.",
+        tags: [
+            { label: "Recently Updated", color: "gold" },
+            { label: "Community", color: "purple" },
+            { label: "Project", color: "gray" },
+            { label: "Web App", color: "teal", priority: "low" }
+        ],
+        image: "content/porchlight/images/card.avif",
+        imageWidth: 1200,
+        imageHeight: 778,
+        imageWidths: [360, 640, 1200],
+        ogImage: "content/porchlight/images/og.jpg",
+        hasExtendedContent: true,
+        showLaunchButton: false
+    },
+    {
         id: "ledger",
         title: "Ledger",
         subtitle: "Private, local-first personal finance tracker for one person or a couple.",
