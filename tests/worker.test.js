@@ -312,4 +312,46 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(resFallback.status).toBe(200);
         expect(resFallback.htmlRewriterHandlers.map(h => h.selector)).not.toContain('#project-detail-area');
     });
+
+    it('should server-render crawlable project links on the homepage', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/'), mockEnv);
+        expect(res.status).toBe(200);
+        expect(res.headers.get('x-htmlrewriter-applied')).toBe('true');
+
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let activeHtml = '';
+        handlerFor('#projects-grid').element({
+            setInnerContent: (html) => { activeHtml = html; }
+        });
+        expect(activeHtml).toContain('data-ssr-projects');
+        expect(activeHtml).toContain('href="/project/mealeasy/"');
+        expect(activeHtml).not.toContain('href="/project/wxcu-radio/"');
+
+        let archiveHtml = '';
+        handlerFor('#archive-projects-grid').element({
+            setInnerContent: (html) => { archiveHtml = html; }
+        });
+        expect(archiveHtml).toContain('data-ssr-projects');
+        expect(archiveHtml).toContain('href="/project/wxcu-radio/"');
+        expect(archiveHtml).not.toContain('href="/project/mealeasy/"');
+    });
+
+    it('should include mainEntityOfPage, sameAs, and codeRepository in SchemaRewriter for GitHub software projects', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+        const iconStudio = myProjects.find(p => p.id === 'icon-studio');
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let schemaJson = '';
+        handlerFor('script#schema-data').element({
+            setAttribute: vi.fn(),
+            setInnerContent: (content) => { schemaJson = content; }
+        });
+        const schema = JSON.parse(schemaJson);
+        expect(schema['@type']).toEqual(['SoftwareApplication', 'SoftwareSourceCode']);
+        expect(schema.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': 'https://ryanmarch.me/project/icon-studio/' });
+        expect(schema.codeRepository).toBe(iconStudio.sourceUrl);
+        expect(schema.sameAs).toContain(iconStudio.actionUrl);
+        expect(schema.sameAs).toContain(iconStudio.sourceUrl);
+    });
 });

@@ -57,6 +57,26 @@ function buildSsrFooter(project, projects) {
     return `${divider}<div class="project-detail-footer-actions" id="project-detail-footer-actions" data-ssr-footer>\n    ${parts.join('\n    ')}\n</div>`;
 }
 
+function buildSsrHomeGrid(projects, archived) {
+    const list = projects.filter(p => {
+        if (p.unpublished) return false;
+        const isArchived = (p.tags || []).some(t => (t.label || '').toLowerCase() === 'archive');
+        return isArchived === archived;
+    });
+    if (list.length === 0) return '';
+    const items = list.map(p => {
+        const href = p.hasExtendedContent
+            ? `/project/${escapeHtml(p.id)}/`
+            : (p.actionUrl ? escapeHtml(p.actionUrl) : '');
+        const titleHtml = href
+            ? `<a href="${href}">${escapeHtml(p.title)}</a>`
+            : escapeHtml(p.title);
+        const subHtml = p.subtitle ? `<p>${escapeHtml(p.subtitle)}</p>` : '';
+        return `<article><h2>${titleHtml}</h2>${subHtml}</article>`;
+    }).join('\n    ');
+    return `<div class="ssr-project-list" data-ssr-projects>\n    ${items}\n</div>`;
+}
+
 class MetaRewriter {
     constructor(project) {
         this.project = project;
@@ -110,18 +130,31 @@ class SchemaRewriter {
             return ['app', 'design tool', 'platform', 'backend', 'experimentation'].includes(label);
         });
 
+        const hasGithubRepo = isSoftware && Boolean(this.project.sourceUrl && /github\.com/i.test(this.project.sourceUrl));
         const schema = {
             "@context": "https://schema.org",
-            "@type": isSoftware ? "SoftwareApplication" : "CreativeWork",
+            "@type": hasGithubRepo ? ["SoftwareApplication", "SoftwareSourceCode"] : (isSoftware ? "SoftwareApplication" : "CreativeWork"),
             "name": this.project.title,
             "description": this.project.seoDescription || this.project.subtitle,
             "url": `https://ryanmarch.me/project/${this.project.id}/`,
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": `https://ryanmarch.me/project/${this.project.id}/`
+            },
             "creator": {
                 "@type": "Person",
                 "name": "Ryan March",
                 "url": "https://ryanmarch.me"
             }
         };
+
+        const sameAs = [...new Set([this.project.actionUrl, this.project.sourceUrl].filter(u => u && /^https?:\/\//i.test(u)))];
+        if (sameAs.length > 0) {
+            schema.sameAs = sameAs;
+        }
+        if (hasGithubRepo) {
+            schema.codeRepository = this.project.sourceUrl;
+        }
 
         if (tags.length > 0) {
             schema.keywords = tags.map(t => t.label).join(', ');
@@ -552,6 +585,24 @@ export default {
                         });
                 }
 
+                return rewriter.transform(response);
+            }
+
+            // Server-render crawlable homepage project links (removed immediately on client hydration)
+            if (cleanPath === '/' && response.headers.get('content-type')?.includes('text/html')) {
+                const activeHtml = buildSsrHomeGrid(myProjects, false);
+                const archiveHtml = buildSsrHomeGrid(myProjects, true);
+                const rewriter = new HTMLRewriter()
+                    .on('#projects-grid', {
+                        element(el) {
+                            if (activeHtml) el.setInnerContent(activeHtml, { html: true });
+                        }
+                    })
+                    .on('#archive-projects-grid', {
+                        element(el) {
+                            if (archiveHtml) el.setInnerContent(archiveHtml, { html: true });
+                        }
+                    });
                 return rewriter.transform(response);
             }
 

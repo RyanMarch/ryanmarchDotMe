@@ -176,6 +176,10 @@ document.addEventListener('DOMContentLoaded', () => {
             window.addEventListener('resize', updateScrollFade);
         }
 
+        // Clear any server-rendered fallback links before rendering interactive cards
+        if (grid) grid.querySelectorAll('[data-ssr-projects]').forEach(el => el.remove());
+        if (archiveGrid) archiveGrid.querySelectorAll('[data-ssr-projects]').forEach(el => el.remove());
+
         // Render Projects
         myProjects.forEach(rawProject => {
             const project = normalizeProject(rawProject);
