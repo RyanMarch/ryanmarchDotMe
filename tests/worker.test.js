@@ -257,6 +257,26 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(removed).toContain('style');
         expect(injected.opts).toEqual({ html: true });
         expect(injected.html).toContain('https://media.ryanmarch.me/ryanMarchBreakingWinter.mp3');
+        expect(injected.html).toContain('data-ssr-footer');
+        expect(injected.html).toContain('href="/"');
+        expect(injected.html).toContain('class="next-project"');
+    });
+
+    it('should include actionUrl and sourceUrl links in the SSR footer when a project defines them', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+        const iconStudio = myProjects.find(p => p.id === 'icon-studio');
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let injected = null;
+        handlerFor('#project-detail-area').element({
+            setAttribute: vi.fn(),
+            removeAttribute: vi.fn(),
+            setInnerContent: (html, opts) => { injected = { html, opts }; }
+        });
+        expect(injected.html).toContain(`href="${iconStudio.actionUrl}"`);
+        expect(injected.html).toContain(`href="${iconStudio.sourceUrl}"`);
+        expect(injected.html).toContain('data-ssr-footer');
+        expect(injected.html).toContain('Keep exploring');
     });
 
     it('should not fetch or inline write-up HTML for projects without extended content', async () => {
@@ -291,5 +311,47 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         const resFallback = await worker.fetch(new Request('https://ryanmarch.me/project/ledger/'), mockEnv);
         expect(resFallback.status).toBe(200);
         expect(resFallback.htmlRewriterHandlers.map(h => h.selector)).not.toContain('#project-detail-area');
+    });
+
+    it('should server-render crawlable project links on the homepage', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/'), mockEnv);
+        expect(res.status).toBe(200);
+        expect(res.headers.get('x-htmlrewriter-applied')).toBe('true');
+
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let activeHtml = '';
+        handlerFor('#projects-grid').element({
+            setInnerContent: (html) => { activeHtml = html; }
+        });
+        expect(activeHtml).toContain('data-ssr-projects');
+        expect(activeHtml).toContain('href="/project/mealeasy/"');
+        expect(activeHtml).not.toContain('href="/project/wxcu-radio/"');
+
+        let archiveHtml = '';
+        handlerFor('#archive-projects-grid').element({
+            setInnerContent: (html) => { archiveHtml = html; }
+        });
+        expect(archiveHtml).toContain('data-ssr-projects');
+        expect(archiveHtml).toContain('href="/project/wxcu-radio/"');
+        expect(archiveHtml).not.toContain('href="/project/mealeasy/"');
+    });
+
+    it('should include mainEntityOfPage, sameAs, and codeRepository in SchemaRewriter for GitHub software projects', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+        const iconStudio = myProjects.find(p => p.id === 'icon-studio');
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let schemaJson = '';
+        handlerFor('script#schema-data').element({
+            setAttribute: vi.fn(),
+            setInnerContent: (content) => { schemaJson = content; }
+        });
+        const schema = JSON.parse(schemaJson);
+        expect(schema['@type']).toEqual(['SoftwareApplication', 'SoftwareSourceCode']);
+        expect(schema.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': 'https://ryanmarch.me/project/icon-studio/' });
+        expect(schema.codeRepository).toBe(iconStudio.sourceUrl);
+        expect(schema.sameAs).toContain(iconStudio.actionUrl);
+        expect(schema.sameAs).toContain(iconStudio.sourceUrl);
     });
 });

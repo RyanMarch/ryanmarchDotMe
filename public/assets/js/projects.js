@@ -176,6 +176,10 @@ document.addEventListener('DOMContentLoaded', () => {
             window.addEventListener('resize', updateScrollFade);
         }
 
+        // Clear any server-rendered fallback links before rendering interactive cards
+        if (grid) grid.querySelectorAll('[data-ssr-projects]').forEach(el => el.remove());
+        if (archiveGrid) archiveGrid.querySelectorAll('[data-ssr-projects]').forEach(el => el.remove());
+
         // Render Projects
         myProjects.forEach(rawProject => {
             const project = normalizeProject(rawProject);
@@ -554,9 +558,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // 2. Rewrite Media & File URLs to R2
             htmlContent = htmlContent.replace(/(src|href)="(?:\.\/)?content\/[^/]+\/(?:audio|downloads|files)?\/?([^"]+\.(?:mp3|m4a|zip|aup3))"/g, '$1="https://media.ryanmarch.me/$2"');
 
-            // 3. Extract Headings for TOC
+            // 3. Extract Headings for TOC (and drop any Worker-rendered SSR footer so we don't duplicate it)
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = htmlContent;
+            tempDiv.querySelectorAll('[data-ssr-footer]').forEach(el => el.remove());
             const headings = tempDiv.querySelectorAll('h4[id]');
             let navHtml = '';
             if (headings.length > 0) {
@@ -576,8 +581,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (sub) {
                     sub.insertAdjacentHTML('afterend', navHtml);
                 }
-                htmlContent = tempDiv.innerHTML;
             }
+            htmlContent = tempDiv.innerHTML;
 
             // 5. Build Tags
             const tagsHtml = `<div class="tag-list project-detail-tags">${buildTagsHtml(project.tags)}</div>`;
