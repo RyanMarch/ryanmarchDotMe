@@ -37,8 +37,10 @@ export const myProjects = [
         imageHeight: 778,
         imageWidths: [360, 640, 1200],
         ogImage: "content/porchlight/images/og.jpg",
+        actionUrl: "https://porchlight.ryanmarch.me",
+        actionText: "Visit Porchlight",
         hasExtendedContent: true,
-        showLaunchButton: false
+        showLaunchButton: true
     },
     {
         id: "ledger",

@@ -1,5 +1,6 @@
 import { myProjects } from './public/assets/js/project-data.js';
 import { buildImageSrcset } from './public/assets/js/image-utils.js';
+import { pickNextProject } from './public/assets/js/related-projects.js';
 import redirects from './config/redirects.json';
 import { handleAdminApi, isAdminRequest, sameOrigin } from './admin-api.js';
 import { adminEmail, withEditor } from './admin-http.js';
@@ -15,6 +16,45 @@ import { recordEvent, runDueSchedules } from './admin-extra.js';
 const R2_MEDIA_RE = /(src|href)="(?:\.\/)?content\/[^/]+\/(?:audio|downloads|files)?\/?([^"]+\.(?:mp3|m4a|zip|aup3))"/g;
 function rewriteMediaUrls(html) {
     return html.replace(R2_MEDIA_RE, '$1="https://media.ryanmarch.me/$2"');
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function buildSsrFooter(project, projects) {
+    const next = pickNextProject(projects, project.id, new Set([project.id]));
+    let moreHtml = '';
+    if (next) {
+        const responsive = buildImageSrcset(next);
+        const srcset = responsive ? ` srcset="${responsive.srcset}" sizes="120px"` : '';
+        const thumb = next.image ? `<img src="/${escapeHtml(next.image.replace(/^\/+/, ''))}"${srcset} alt="" loading="lazy">` : '';
+        moreHtml = `<a href="/project/${escapeHtml(next.id)}/" class="next-project" data-project-id="${escapeHtml(next.id)}">
+        ${thumb}
+        <span class="next-project-text">
+            <span class="next-project-label">Keep exploring</span>
+            <strong>${escapeHtml(next.title)}</strong>
+            <span>${escapeHtml(next.subtitle || '')}</span>
+        </span>
+    </a>`;
+    }
+
+    const parts = [];
+    if (project.sourceUrl) {
+        parts.push(`<a href="${escapeHtml(project.sourceUrl)}" class="project-btn project-detail-btn btn-secondary" target="_blank" rel="noopener noreferrer"><span>View More</span></a>`);
+    }
+    if (project.actionUrl) {
+        parts.push(`<a href="${escapeHtml(project.actionUrl)}" class="project-btn project-detail-btn" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(project.actionText || 'Visit')}</span></a>`);
+    }
+    if (moreHtml) parts.push(moreHtml);
+    parts.push('<a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>');
+
+    const divider = (project.actionUrl || project.sourceUrl) ? '<hr class="project-detail-footer-divider" data-ssr-footer>\n' : '';
+    return `${divider}<div class="project-detail-footer-actions" id="project-detail-footer-actions" data-ssr-footer>\n    ${parts.join('\n    ')}\n</div>`;
 }
 
 class MetaRewriter {
@@ -471,7 +511,7 @@ export default {
                     const raw = await writeupRes.text();
                     // Guard against SPA fallback returning index.html for a missing fragment
                     if (raw.trim() && !/^\s*<!doctype\b|<html\b/i.test(raw)) {
-                        ssrWriteup = rewriteMediaUrls(raw);
+                        ssrWriteup = rewriteMediaUrls(raw) + '\n' + buildSsrFooter(project, myProjects);
                     }
                 }
 

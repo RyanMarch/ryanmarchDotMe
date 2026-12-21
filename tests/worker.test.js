@@ -257,6 +257,26 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(removed).toContain('style');
         expect(injected.opts).toEqual({ html: true });
         expect(injected.html).toContain('https://media.ryanmarch.me/ryanMarchBreakingWinter.mp3');
+        expect(injected.html).toContain('data-ssr-footer');
+        expect(injected.html).toContain('href="/"');
+        expect(injected.html).toContain('class="next-project"');
+    });
+
+    it('should include actionUrl and sourceUrl links in the SSR footer when a project defines them', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+        const iconStudio = myProjects.find(p => p.id === 'icon-studio');
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let injected = null;
+        handlerFor('#project-detail-area').element({
+            setAttribute: vi.fn(),
+            removeAttribute: vi.fn(),
+            setInnerContent: (html, opts) => { injected = { html, opts }; }
+        });
+        expect(injected.html).toContain(`href="${iconStudio.actionUrl}"`);
+        expect(injected.html).toContain(`href="${iconStudio.sourceUrl}"`);
+        expect(injected.html).toContain('data-ssr-footer');
+        expect(injected.html).toContain('Keep exploring');
     });
 
     it('should not fetch or inline write-up HTML for projects without extended content', async () => {

@@ -3,13 +3,14 @@
 <p class="project-description">Senior Software Product Manager</p>
 
 <h4 id="the-product" class="section-divider"><span>The Product</span></h4>
-<p>The RentPress Data Hub is the unified data engine that powers the entire ecosystem. In the multifamily industry,
-    Property Management Systems (PMS) are notoriously fragmented. Each uses proprietary APIs and unique data structures.
-    I led the team in delivering the Data Hub to serve as a universal translator, normalizing multiple data sources
-    into a high-performance, real-time stream that powers every product in the RentPress ecosystem.</p>
-<p>By moving to a centralized sync architecture, we kept data integrity consistent across the board. Whether a shopper is
-    viewing pricing on a website, receiving a personalized email, or seeing a listing on Google Maps, the information is
-    guaranteed to be accurate and consistent.</p>
+<p>The RentPress Data Hub pulls property data into one consistent format for the rest of the <a
+        href="/project/rentpress/">RentPress</a> product line. Every property management system (PMS) structures its
+    data differently and exposes its own API. I led the team that built the Hub as an internal backbone to pull from
+    those systems, map their fields into one format, and send updated pricing and availability out to our products. When
+    a renter fills out a contact form on a property website, the Hub also routes that lead back into the customer's CRM.
+</p>
+<p>Centralizing the sync meant every connected tool worked off the same numbers, whether a renter was browsing a
+    property website, opening an email, or checking a listing on Google Maps.</p>
 
 
 <div class="diagram-title-wrapper">
@@ -22,35 +23,41 @@
             title="RentPress Data Hub Diagram"></iframe>
     </div>
 </div>
-<div class="gallery-caption" style="margin: 1.5rem 0 3rem; opacity: 0.7;">Ecosystem Diagram: Multi-Platform
-    Data Flow & Normalization</div>
+<div class="gallery-caption" style="margin: 1.5rem 0 3rem; opacity: 0.7;">Diagram: How property data moves between
+    platforms</div>
 
 <h4 id="key-features" class="section-divider"><span>Key Features</span></h4>
 <ul>
-    <li><strong>Normalization Engine:</strong> Transforms data from providers like Entrata, RentCafe, and Yardi into a
-        unified schema, allowing downstream tools to consume data without worrying about source-specific quirks.</li>
-    <li><strong>Data Storage:</strong> The Hub caches property data so our websites and email tools load quickly
-        without
-        waiting for third-party API responses.</li>
-    <li><strong>Marketing Ecosystem Connectivity:</strong> Bridges a gap that traditional, monolithic PMS platforms
-        leave open, letting property data flow into a modern stack of marketing tools and third-party services.</li>
-    <li><strong>Scalable Distribution:</strong> The single source of truth, distributing real-time data to
-        WordPress sites, local listing services, and email automation platforms.</li>
+    <li><strong>Consistent Formatting:</strong> Maps feeds from providers like Entrata, RentCafe, and Yardi into one
+        shared format so connected tools do not have to account for each provider's quirks.</li>
+    <li><strong>Caching:</strong> Stores synced property data locally so websites and email tools load quickly instead
+        of waiting on third-party API calls.</li>
+    <li><strong>Third-Party Connections:</strong> Moves property data out of closed PMS platforms and into the marketing
+        tools teams actually use.</li>
+    <li><strong>Multi-Channel Sync:</strong> Sends updated property details to WordPress sites, local listing
+        directories, and email platforms from one place.</li>
 </ul>
 
 <h4 id="my-role" class="section-divider"><span>My Role & Impact</span></h4>
-<p>As Senior Software Product Manager, I led the team in maintenance and growth of the platform. This included handling
-    customer support issues, onboarding new customers, and working with the development team to implement new features
-    and improvements. Major integrations doubled under my leadership.</p>
+<p>As Senior Software Product Manager, I owned the product roadmap and day-to-day planning for the Hub, guiding a team
+    of developers, QA, and product designers from request intake through release. I worked across engineering, support,
+    sales, account management, accounting, insights, and leadership to weigh new integrations against reliability fixes
+    and customer requests. During my time leading the platform, it grew from roughly 300 properties to more than 2,000
+    properties internationally,
+    and supported integrations expanded from 3 to over a dozen. </p>
+<p> In parallel, I also led planning and development for the
+    next-generation RentPress Dashboard, alongside the rest of the RentPress product line.</p>
 <br>
 <p>My key contributions included:</p>
 <ul>
-    <li><strong>API Strategy & Analysis:</strong> Analyzed technical documentation and API requirements for each PMS
-        partner to define retrieval logic for a wide array of industry-standard APIs.</li>
-    <li><strong>Cross-Functional Reporting:</strong> Developed reporting automations that provided KPIs and health
-        scores for integrations, improving visibility for product, accounting, and leadership teams.</li>
-    <li><strong>Operational Support:</strong> Managed the technical support and onboarding lifecycle for hundreds of
-        property integrations, coordinating directly with the engineering team to resolve complex data issues.</li>
-    <li><strong>Technical Partnerships:</strong> Managed relationships with the technical teams at our PMS partners,
-        working through their API limitations to keep data delivery high-fidelity.</li>
+    <li><strong>Roadmap & Delivery:</strong> Ran request intake, backlog refinement, sprint planning, design reviews,
+        and feature sign-off to keep releases moving for enterprise clients.</li>
+    <li><strong>RentPress Dashboard:</strong> Defined requirements and workflows for a self-service workspace letting
+        internal teams and customers manage property data and integration setup without waiting on a developer.</li>
+    <li><strong>API & Partner Management:</strong> Reviewed partner API specs to plan each new connector, negotiated
+        with PMS providers, and worked directly with their technical teams when API limits or feed issues came up.</li>
+    <li><strong>Automated Reporting:</strong> Built weekly and monthly reports tracking KPIs, integration health, and
+        delivery status so product, accounting, and leadership had clear visibility.</li>
+    <li><strong>Onboarding & Escalations:</strong> Partnered with account managers, support, and engineering to onboard
+        new properties and trace tough data discrepancies back to their source.</li>
 </ul>
