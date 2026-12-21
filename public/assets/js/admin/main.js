@@ -5,6 +5,7 @@ import { warm } from './util.js';
 
 const VIEWS = {
     dashboard: { group: 'Site', title: 'Dashboard', load: () => import('./dashboard.js') },
+    messages: { group: 'Site', title: 'Messages', load: () => import('./messages.js') },
     analytics: { group: 'Site', title: 'Analytics', load: () => import('./analytics.js') },
     progress: { group: 'Site', title: 'Progress', load: () => import('./progress.js') },
     performance: { group: 'Site', title: 'Performance', load: () => import('./performance.js') },
@@ -173,6 +174,7 @@ document.addEventListener('click', e => {
 const branchNow = () => encodeURIComponent((typeof window.getSelectedBranch === 'function' && window.getSelectedBranch()) || 'main');
 const WARM = {
     dashboard: () => [`/api/admin/overview?branch=${branchNow()}`, '/api/admin/analytics?days=7', '/api/admin/health?scope=summary', '/api/admin/notfound'],
+    messages: () => ['/api/admin/messages'],
     analytics: () => ['/api/admin/analytics?days=30'],
     progress: () => ['/api/admin/journal', '/api/admin/ideas', '/api/admin/search?days=28', '/api/admin/search/index'],
     performance: () => ['/api/admin/analytics?days=30&paths=all', '/api/admin/search?days=28', '/api/admin/freshness', '/api/admin/events?days=30', '/api/admin/search/index'],
@@ -219,3 +221,22 @@ if (env) { env.classList.toggle('is-local', local); env.querySelector('span').te
 
 import('./palette.js').then(m => m.initPalette(NAV));
 import('./chrome.js').then(m => m.initChrome());
+
+// Populate the unread Messages badge in the sidebar without blocking initial paint.
+window.addEventListener('admin:messages-counts', e => {
+    const unread = Number(e.detail?.unread || 0);
+    const badge = document.getElementById('messages-unread-badge');
+    if (!badge) return;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    badge.hidden = unread <= 0;
+});
+(async () => {
+    if (app.classList.contains('hidden')) return;
+    try {
+        const headers = typeof window.getAuthHeaders === 'function' ? window.getAuthHeaders() : {};
+        const res = await fetch('/api/admin/messages?summary=1', { headers, credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        window.dispatchEvent(new CustomEvent('admin:messages-counts', { detail: data.counts || {} }));
+    } catch { /* ignore */ }
+})();

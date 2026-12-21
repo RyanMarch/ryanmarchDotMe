@@ -6,6 +6,9 @@ import { handleAdminApi, isAdminRequest, sameOrigin } from './admin-api.js';
 import { adminEmail, withEditor } from './admin-http.js';
 import { recordNotFound } from './not-found.js';
 import { recordEvent, runDueSchedules } from './admin-extra.js';
+import { ContactInbox, handlePublicContact, pruneContactInbox } from './contact-inbox.js';
+
+export { ContactInbox };
 
 /**
  * Cloudflare Worker for Ryan March | Product & Technology
@@ -50,6 +53,7 @@ function buildSsrFooter(project, projects) {
     if (project.actionUrl) {
         parts.push(`<a href="${escapeHtml(project.actionUrl)}" class="project-btn project-detail-btn" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(project.actionText || 'Visit')}</span></a>`);
     }
+    parts.push(`<a href="/contact/?topic=project&project=${encodeURIComponent(project.title)}" class="project-detail-contact-link" data-contact-open data-contact-topic="project" data-contact-project="${escapeHtml(project.title)}">Ask about this project</a>`);
     if (moreHtml) parts.push(moreHtml);
     parts.push('<a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>');
 
@@ -269,7 +273,10 @@ class PreloadRewriter {
 
 export default {
     async scheduled(event, env, ctx) {
-        ctx.waitUntil(runDueSchedules(env));
+        ctx.waitUntil(Promise.all([
+            runDueSchedules(env),
+            pruneContactInbox(env)
+        ]));
     },
     async fetch(request, env, ctx) {
         try {
@@ -431,6 +438,11 @@ export default {
                 }
             }
 
+            // 0. Public contact form API
+            if (cleanPath === '/api/contact') {
+                return await handlePublicContact(request, env);
+            }
+
             // 1. Check legacy portfolio paths first
             if (cleanPath === '/portfolio' || cleanPath.startsWith('/portfolio/')) {
                 const segments = cleanPath.split('/');
@@ -504,7 +516,8 @@ export default {
             const writeupOwner = cleanPath.match(/^\/content\/([^/]+)(?:\/index(?:\.html)?)?$/i)?.[1]?.toLowerCase();
             const isHiddenWriteup = Boolean(writeupOwner) && myProjects.some(p => p.unpublished && p.id.toLowerCase() === writeupOwner);
 
-            const isValidRoute = !isHiddenWriteup && (cleanPath === '/' || isStaticAsset || isValidProject);
+            const isContactPath = cleanPath.toLowerCase() === '/contact';
+            const isValidRoute = !isHiddenWriteup && (cleanPath === '/' || isContactPath || isStaticAsset || isValidProject);
 
             if (!isValidRoute) {
                 recordNotFound(env, ctx, request);
@@ -521,7 +534,7 @@ export default {
             // Fetch the asset — for valid project routes, explicitly serve index.html
             // (we can't rely on SPA fallback since we removed not_found_handling)
             const assetUrl = new URL(url.pathname + url.search, assetHost);
-            const assetRequest = isValidProject
+            const assetRequest = (isValidProject || isContactPath)
                 ? new Request(`${assetHost}/`, request)
                 : new Request(assetUrl.toString(), request);
             const shouldFetchWriteup = isValidProject && project?.hasExtendedContent && request.method !== 'HEAD';
@@ -585,6 +598,24 @@ export default {
                         });
                 }
 
+                return rewriter.transform(response);
+            }
+
+            // Rewrite meta tags for direct /contact/ visits while serving the SPA shell
+            if (isContactPath && response.headers.get('content-type')?.includes('text/html')) {
+                const contactProject = {
+                    id: 'contact',
+                    title: 'Contact',
+                    seoTitle: 'Contact',
+                    seoDescription: 'Get in touch with Ryan March about product work, projects, or feedback.',
+                    subtitle: 'Get in touch with Ryan March.'
+                };
+                const rewriter = new HTMLRewriter()
+                    .on('title', { element(el) { el.setInnerContent('Contact | Ryan March'); } })
+                    .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', 'Contact | Ryan March'); } })
+                    .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', contactProject.seoDescription); } })
+                    .on('meta[name="description"]', { element(el) { el.setAttribute('content', contactProject.seoDescription); } })
+                    .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', 'https://ryanmarch.me/contact/'); } });
                 return rewriter.transform(response);
             }
 
