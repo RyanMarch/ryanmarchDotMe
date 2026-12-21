@@ -620,9 +620,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2 2v-7h-2v7z"/></svg>
     </a>\n`;
                 }
-                footerHtml += `    ${moreHtml}\n    <a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>\n</div>`;
+                footerHtml += `    <a href="/contact/?topic=project&project=${encodeURIComponent(project.title)}" class="project-detail-contact-link" data-contact-open data-contact-topic="project" data-contact-project="${project.title.replace(/"/g, '&quot;')}">Ask about this project</a>\n    ${moreHtml}\n    <a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a>\n</div>`;
             } else {
-                footerHtml = `<div class="project-detail-footer-actions">${moreHtml}<a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a></div>`;
+                footerHtml = `<div class="project-detail-footer-actions"><a href="/contact/?topic=project&project=${encodeURIComponent(project.title)}" class="project-detail-contact-link" data-contact-open data-contact-topic="project" data-contact-project="${project.title.replace(/"/g, '&quot;')}">Ask about this project</a>${moreHtml}<a href="/" class="project-detail-back-btn data-spa-link">Back to Home</a></div>`;
             }
 
             // 7. Inject everything
