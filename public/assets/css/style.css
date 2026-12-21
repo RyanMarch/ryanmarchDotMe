@@ -4595,7 +4595,7 @@ body.contact-drawer-open {
     background: var(--surface);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 16px;
     line-height: 1.45;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }

@@ -1769,6 +1769,13 @@ table.pf .pf-notes .note-warning { color: var(--warning, #b7791f); }
     resize: vertical;
 }
 
+@media (max-width: 820px), (pointer: coarse) {
+    .msg-quiet-select,
+    .msg-note-box textarea {
+        font-size: 16px;
+    }
+}
+
 .msg-note-actions {
     display: flex;
     justify-content: flex-end;
