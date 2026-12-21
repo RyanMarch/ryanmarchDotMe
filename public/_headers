@@ -100,3 +100,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://media.ryanmarch.me; media-src 'self' https://media.ryanmarch.me; connect-src 'self' https://cloudflareinsights.com https://cdn.jsdelivr.net; frame-src 'self' https://www.youtube-nocookie.com;
+
+# ── Allow same-origin embedding for the RentPress Data Hub diagram iframe
+/content/rentpress-data-hub/data-hub-diagram
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
+/content/rentpress-data-hub/data-hub-diagram.html
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
