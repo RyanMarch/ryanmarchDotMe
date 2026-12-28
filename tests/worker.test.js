@@ -202,6 +202,24 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(selectors).toContain('.top-row');
         expect(selectors).toContain('#projects-grid');
     });
+
+    it('should park the homepage blocks in <template> on project routes rather than deleting them', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+
+        for (const selector of ['.top-row', '.filter-container', '#projects-grid', '#archive-divider', '#archive-projects-grid']) {
+            let before = '';
+            let after = '';
+            const remove = vi.fn();
+            res.htmlRewriterHandlers.find(h => h.selector === selector).handler.element({
+                before: (html) => { before = html; },
+                after: (html) => { after = html; },
+                remove
+            });
+            expect(before).toBe('<template data-home>');
+            expect(after).toBe('</template>');
+            expect(remove).not.toHaveBeenCalled();
+        }
+    });
     it('should use ogImage for social tags and responsive srcset for the preload when a project defines them', async () => {
         const res = await worker.fetch(new Request('https://ryanmarch.me/project/spindex/'), mockEnv);
         const spindex = myProjects.find(p => p.id === 'spindex');

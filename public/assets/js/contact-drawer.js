@@ -161,6 +161,11 @@
         if (!popHistory && isContactUrl(location.pathname)) {
             try {
                 history.replaceState({ ...(history.state || {}), contactDrawer: false }, '', previousUrl || '/');
+                // After a direct /contact/ visit the tab is still labelled Contact
+                if (location.pathname === '/' && document.title.startsWith('Contact |')) {
+                    document.title = 'Ryan March | Product Manager & Creative Technologist';
+                    document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://ryanmarch.me/');
+                }
             } catch { /* ignore */ }
         }
 

@@ -21,9 +21,17 @@ if ('scrollRestoration' in history) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const grid = document.getElementById('projects-grid');
-    const archiveGrid = document.getElementById('archive-projects-grid');
-    const archiveDivider = document.getElementById('archive-divider');
+    // On a direct project visit the Worker parks the home page in <template>s. It is built in there and only
+    // moved onto the page on the way home, so the page search engines render never contains it.
+    const parkedHome = [...document.querySelectorAll('template[data-home]')];
+    const findHome = selector => document.querySelector(selector) || parkedHome
+        .map(template => template.content.querySelector(selector))
+        .find(Boolean);
+    const unparkHome = () => parkedHome.splice(0).forEach(template => template.replaceWith(template.content));
+
+    const grid = findHome('#projects-grid');
+    const archiveGrid = findHome('#archive-projects-grid');
+    const archiveDivider = findHome('#archive-divider');
     const projectDetailArea = document.getElementById('project-detail-area');
 
     // 1. Dynamic Lightbox Setup (programmatically creates the lightbox if it is missing)
@@ -109,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (grid) {
         // Render Filter Pills
-        const filterPillsContainer = document.getElementById('filter-pills');
+        const filterPillsContainer = findHome('#filter-pills');
         if (filterPillsContainer) {
             filterCategories.forEach(cat => {
                 const pill = document.createElement('button');
@@ -232,7 +240,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const widthAttr = project.imageWidth ? ` width="${project.imageWidth}"` : '';
                 const heightAttr = project.imageHeight ? ` height="${project.imageHeight}"` : '';
                 const ratioAttr = project.imageWidth && project.imageHeight ? ` style="--ar:${(project.imageWidth / project.imageHeight).toFixed(4)}"` : '';
-                const loadingAttr = project.featured ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+                // Lazy on project pages, where eager images would compete with the write-up
+                const eager = project.featured && !document.body.classList.contains('standalone-page');
+                const loadingAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
 
                 const responsive = buildImageSrcset(project);
                 const srcsetAttr = responsive ? ` srcset="${responsive.srcset}" sizes="${responsive.sizes}"` : '';
@@ -280,6 +290,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 grid.appendChild(card);
             }
         });
+
+        // Preheat the parked home page: once the project page has loaded, cache its lead images
+        if (parkedHome.length) {
+            window.addEventListener('load', () => setTimeout(() => {
+                [grid, archiveGrid].forEach(home => home?.querySelectorAll('.destination-card.featured img').forEach(img => {
+                    const preload = new Image();
+                    preload.sizes = img.getAttribute('sizes') || '';
+                    preload.srcset = img.getAttribute('srcset') || '';
+                    preload.src = img.getAttribute('src');
+                }));
+            }), { once: true });
+        }
 
         // Initial setup for grid display states
         const showActive = grid && grid.querySelectorAll('.destination-card').length > 0;
@@ -408,11 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 600);
             });
         });
-    }
-
-    // 2. Automatically initialize custom audio players for the current page content
-    if (projectDetailArea) {
-        initializeCustomAudioPlayers(projectDetailArea);
     }
 
     function initializeProjectGalleries(container) {
@@ -706,17 +723,20 @@ document.addEventListener('DOMContentLoaded', () => {
         // Notify global audio of route change to home
         globalAudio.setCurrentRoute(null);
 
-        if (pushState && window.location.pathname !== '/') {
-            history.pushState(null, '', '/');
-        } else if (!pushState && window.location.pathname !== '/') {
-            history.replaceState(null, '', '/');
-        }
-        document.title = 'Ryan March | Product Manager & Creative Technologist';
+        // /contact/ is its own address (the drawer over the home page): keep what the Worker sent
+        if (pushState || !/^\/contact\/?$/.test(window.location.pathname)) {
+            if (pushState && window.location.pathname !== '/') {
+                history.pushState(null, '', '/');
+            } else if (!pushState && window.location.pathname !== '/') {
+                history.replaceState(null, '', '/');
+            }
+            document.title = 'Ryan March | Product Manager & Creative Technologist';
 
-        // Update canonical URL
-        let canonicalLink = document.querySelector('link[rel="canonical"]');
-        if (canonicalLink) {
-            canonicalLink.setAttribute('href', 'https://ryanmarch.me/');
+            // Update canonical URL
+            let canonicalLink = document.querySelector('link[rel="canonical"]');
+            if (canonicalLink) {
+                canonicalLink.setAttribute('href', 'https://ryanmarch.me/');
+            }
         }
 
         // Fade out project detail, then swap views
@@ -729,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
             projectDetailArea.style.transition = '';
             projectDetailArea.innerHTML = '';
             document.body.classList.remove('standalone-page');
+            unparkHome();
 
             const topRow = document.querySelector('.top-row');
             const filterContainer = document.querySelector('.filter-container');
@@ -757,6 +778,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             performScrollRestorationOrScrollToTop(restoreY);
+
+            // The filter pills' fade edges can't be measured while hidden
+            window.dispatchEvent(new Event('resize'));
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {

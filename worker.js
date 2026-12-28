@@ -602,13 +602,19 @@ export default {
                     .on('meta[name="description"]', new MetaRewriter(project))
                     .on('link[rel="canonical"]', new MetaRewriter(project))
                     .on('script#schema-data', new SchemaRewriter(project))
-                    .on('link#lcp-preload', new PreloadRewriter(project))
-                    // Strip out the heavy homepage nodes so Google doesn't flag duplicate content
-                    .on('.top-row', { element(el) { el.remove(); } })
-                    .on('.filter-container', { element(el) { el.remove(); } })
-                    .on('#projects-grid', { element(el) { el.remove(); } })
-                    .on('#archive-divider', { element(el) { el.remove(); } })
-                    .on('#archive-projects-grid', { element(el) { el.remove(); } });
+                    .on('link#lcp-preload', new PreloadRewriter(project));
+
+                // Keep the homepage out of what Google reads (duplicate content) but in the document:
+                // projects.js unparks these, so going home needs no reload and players keep playing.
+                const parkHome = {
+                    element(el) {
+                        el.before('<template data-home>', { html: true });
+                        el.after('</template>', { html: true });
+                    }
+                };
+                for (const selector of ['.top-row', '.filter-container', '#projects-grid', '#archive-divider', '#archive-projects-grid']) {
+                    rewriter.on(selector, parkHome);
+                }
 
                 if (ssrWriteup) {
                     rewriter

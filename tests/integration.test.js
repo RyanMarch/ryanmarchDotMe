@@ -69,7 +69,13 @@ async function initIntegrationPage({ route = '/', ssrProjectId = null } = {}) {
 
     if (ssrProjectId) {
         ['.top-row', '.filter-container', '#projects-grid', '#archive-divider', '#archive-projects-grid']
-            .forEach(sel => document.querySelector(sel)?.remove());
+            .forEach(sel => {
+                const el = document.querySelector(sel);
+                const template = document.createElement('template');
+                template.setAttribute('data-home', '');
+                el.replaceWith(template);
+                template.content.append(el);
+            });
         document.body.classList.add('standalone-page');
         const detailArea = document.getElementById('project-detail-area');
         detailArea.setAttribute('data-ssr-project', ssrProjectId);
@@ -238,5 +244,47 @@ describe('Worker SSR Project Hydration Tests', () => {
         expect(document.body.classList.contains('standalone-page')).toBe(true);
         expect(document.title).toContain('Ledger - Private, Local-First Personal Finance Tracker');
         expect(document.title).toContain('Ryan March');
+    });
+
+    it('should swap back to the parked home page without a reload, keeping players alive', async () => {
+        const preheated = [];
+        vi.stubGlobal('Image', class { set src(value) { preheated.push(value); } });
+        await initIntegrationPage({ route: '/project/ledger/', ssrProjectId: 'ledger' });
+
+        // Until someone goes home, none of it is in the page Google renders
+        expect(document.querySelector('.top-row')).toBeNull();
+        expect(document.querySelector('.destination-card')).toBeNull();
+
+        // Its lead images are still fetched once the page has finished loading
+        window.dispatchEvent(new Event('load'));
+        await new Promise(resolve => setTimeout(resolve, 50));
+        expect(preheated.length).toBeGreaterThan(0);
+
+        document.querySelector('.slim-header-brand').click();
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        expect(document.querySelector('template[data-home]')).toBeNull();
+        expect(document.querySelector('.top-row').style.display).toBe('flex');
+        expect(document.querySelector('.filter-container').style.display).toBe('block');
+        expect(document.getElementById('projects-grid').style.display).toBe('grid');
+        expect(document.querySelectorAll('.destination-card').length).toBeGreaterThan(0);
+        expect(document.querySelectorAll('.filter-pill').length).toBeGreaterThan(0);
+        vi.unstubAllGlobals();
+    });
+
+    it('should play audio from a directly loaded project page', async () => {
+        await initIntegrationPage({ route: '/project/breaking-winter/', ssrProjectId: 'breaking-winter' });
+
+        document.querySelector('#project-detail-area .player-play-pause').click();
+
+        expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    });
+
+    it('should leave the address, title and canonical of a direct /contact/ visit alone', async () => {
+        document.title = 'Contact | Ryan March';
+        await initIntegrationPage({ route: '/contact/' });
+
+        expect(window.history.replaceState).not.toHaveBeenCalledWith(null, '', '/');
+        expect(document.title).toBe('Contact | Ryan March');
     });
 });
