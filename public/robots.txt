@@ -2,3 +2,8 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ryanmarch.me/sitemap.xml
+
+# Let Gemini read the site. Cloudflare adds a Disallow for this agent above; Google
+# combines the two groups and follows the Allow.
+User-agent: Google-Extended
+Allow: /
