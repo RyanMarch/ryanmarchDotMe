@@ -341,7 +341,7 @@ export const myProjects = [
     {
         id: "rentpress",
         title: "RentPress for Apartments",
-        subtitle: "A comprehensive property management and marketing solution to build the ultimate online leasing office.",
+        subtitle: "A family of leasing tools for apartment communities, used by thousands of customers.",
         seoTitle: "RentPress - Apartment Property Marketing Platform",
         seoDescription: "A powerful property management and real estate integration tool for WordPress. Sync floor plans, pricing, and availability in real time.",
         tags: [
@@ -412,7 +412,7 @@ export const myProjects = [
     {
         id: "rentpress-data-hub",
         title: "RentPress Data Hub",
-        subtitle: "The centralized data engine bridging the gap between property management APIs and modern marketing platforms.",
+        subtitle: "The shared backbone behind RentPress. I led it as it grew from about 300 properties to more than 2,000.",
         seoTitle: "RentPress Data Hub - Real Estate API Engine",
         seoDescription: "A centralized data engine and API integration hub designed to sync real estate listings and floor plans with marketing platforms.",
         tags: [
