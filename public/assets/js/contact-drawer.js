@@ -49,6 +49,24 @@
         if (projectWrap) projectWrap.hidden = !clean;
     }
 
+    // The site's light/dark override if there is one, otherwise follow the OS.
+    function turnstileTheme() {
+        return document.documentElement.getAttribute('data-theme') || 'auto';
+    }
+
+    // Stays invisible unless Turnstile needs the visitor to click something.
+    function renderTurnstile(turnstile) {
+        turnstileSlot.hidden = false;
+        turnstileSlot.classList.remove('is-interactive');
+        turnstileWidgetId = turnstile.render(turnstileSlot, {
+            sitekey: turnstileSiteKey,
+            theme: turnstileTheme(),
+            size: 'flexible',
+            appearance: 'interaction-only',
+            'before-interactive-callback': () => turnstileSlot.classList.add('is-interactive')
+        });
+    }
+
     function loadTurnstileScript() {
         return new Promise((resolve) => {
             if (window.turnstile) return resolve(window.turnstile);
@@ -79,11 +97,7 @@
                 turnstileSiteKey = data.turnstileSiteKey;
                 const turnstile = await loadTurnstileScript();
                 if (turnstile && turnstileWidgetId === null) {
-                    turnstileSlot.hidden = false;
-                    turnstileWidgetId = turnstile.render(turnstileSlot, {
-                        sitekey: turnstileSiteKey,
-                        theme: 'auto'
-                    });
+                    renderTurnstile(turnstile);
                 }
             }
         } catch {
@@ -244,6 +258,12 @@
             return;
         }
 
+        // The check runs out of sight, so say why if it has not finished yet.
+        if (turnstileWidgetId !== null && !turnstileToken) {
+            setStatus('Still running the spam check. Please try again in a moment.');
+            return;
+        }
+
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = 'Sending...';
@@ -279,6 +299,13 @@
             }
         }
     });
+
+    // A widget keeps the theme it was drawn with, so redraw it when the site theme changes.
+    new MutationObserver(() => {
+        if (!window.turnstile || turnstileWidgetId === null) return;
+        window.turnstile.remove(turnstileWidgetId);
+        renderTurnstile(window.turnstile);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // Expose programmatic helper if needed.
     window.openContactDrawer = (opts = {}) => openDrawer(opts);

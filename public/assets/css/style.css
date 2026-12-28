@@ -4625,6 +4625,11 @@ body.contact-drawer-open {
     margin-top: 0.25rem;
 }
 
+/* Out of the form's flow until the check needs a click, so it leaves no gap. */
+.contact-turnstile:not(.is-interactive) {
+    position: absolute;
+}
+
 .contact-form-status {
     padding: 0.65rem 0.85rem;
     border-radius: 10px;
