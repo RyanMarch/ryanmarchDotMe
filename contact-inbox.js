@@ -27,12 +27,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function sanitizeHeader(value, maxLen = 200) {
     // Strip ASCII control characters (including CR/LF) to prevent header injection.
+    // eslint-disable-next-line no-control-regex -- matching control characters is the point
     return String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, maxLen);
 }
 
 function sanitizeText(value, maxLen = 5000) {
     return String(value ?? '')
         .replace(/\r\n/g, '\n')
+        // eslint-disable-next-line no-control-regex -- matching control characters is the point
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
         .trim()
         .slice(0, maxLen);
