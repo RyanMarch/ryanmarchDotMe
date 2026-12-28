@@ -28,5 +28,10 @@
     "source": "/project/ledgr",
     "destination": "/project/ledger/",
     "permanent": true
+  },
+  {
+    "source": "/storage/Portfolio/masterpieceTitleCard.jpg",
+    "destination": "/content/making-of-a-masterpiece/images/masterpieceTitleCard.webp",
+    "permanent": true
   }
 ]
