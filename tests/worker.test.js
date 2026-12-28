@@ -357,6 +357,38 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(res.headers.get('location')).toBe('https://ryanmarch.me/content/making-of-a-masterpiece/images/masterpieceTitleCard.webp');
     });
 
+    describe('embed-only diagram page', () => {
+        const page = 'https://ryanmarch.me/content/rentpress-data-hub/data-hub-diagram';
+        const get = (url, dest) => worker.fetch(new Request(url, dest ? { headers: { 'Sec-Fetch-Dest': dest } } : undefined), mockEnv);
+
+        beforeEach(() => {
+            mockEnv.ASSETS.fetch.mockImplementation((req) => Promise.resolve(
+                new URL(req.url).pathname === '/content/rentpress-data-hub/data-hub-diagram'
+                    ? new Response('diagram', { headers: { 'Content-Type': 'text/html', 'X-Frame-Options': 'SAMEORIGIN' } })
+                    : new Response('', { status: 307 })
+            ));
+        });
+
+        it('sends someone who navigates to it to the write-up, without letting that be cached', async () => {
+            for (const url of [page, `${page}.html`]) {
+                const res = await get(url, 'document');
+                expect(res.status).toBe(302);
+                expect(res.headers.get('location')).toBe('https://ryanmarch.me/project/rentpress-data-hub/');
+                expect(res.headers.get('cache-control')).toBe('no-store');
+            }
+        });
+
+        it('still serves it inside a frame, and to crawlers, as a page not to be indexed on its own', async () => {
+            for (const res of [await get(`${page}.html`, 'iframe'), await get(`${page}.html?lightbox=true`, 'iframe'), await get(`${page}.html`)]) {
+                expect(res.status).toBe(200);
+                expect(await res.text()).toBe('diagram');
+                expect(res.headers.get('x-robots-tag')).toBe('noindex, indexifembedded');
+                expect(res.headers.get('vary')).toContain('Sec-Fetch-Dest');
+                expect(res.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+            }
+        });
+    });
+
     it('should server-render crawlable project links on the homepage', async () => {
         const res = await worker.fetch(new Request('https://ryanmarch.me/'), mockEnv);
         expect(res.status).toBe(200);

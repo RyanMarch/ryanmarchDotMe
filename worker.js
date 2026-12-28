@@ -31,6 +31,9 @@ function rootContentPaths(html) {
     return html.replace(/\b(src|href|poster|srcset)="([^"]*)"/g, (_, attr, value) => `${attr}="${rootContentList(value)}"`);
 }
 
+// Pages that exist only to be framed inside a write-up, mapped to that write-up's project.
+const EMBED_PAGES = { '/content/rentpress-data-hub/data-hub-diagram': 'rentpress-data-hub' };
+
 function escapeHtml(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -480,6 +483,20 @@ export default {
                     targetUrl.searchParams.set(key, value);
                 }
                 return Response.redirect(targetUrl.toString(), redirectMatch.permanent ? 301 : 302);
+            }
+
+            // 1.5. Embed-only pages: visiting one goes to its write-up; framed (or crawled) it is served but not indexed alone.
+            const embedPath = cleanPath.toLowerCase().replace(/\.html$/, '');
+            if (Object.hasOwn(EMBED_PAGES, embedPath)) {
+                if (request.headers.get('sec-fetch-dest') === 'document') {
+                    return new Response(null, { status: 302, headers: { 'Location': `${redirectOrigin}/project/${EMBED_PAGES[embedPath]}/`, 'Cache-Control': 'no-store' } });
+                }
+                // Ask for the extensionless asset so ".html" is answered directly instead of with another redirect
+                const asset = await env.ASSETS.fetch(new Request(`${assetHost}${embedPath}${url.search}`, request));
+                const headers = new Headers(asset.headers);
+                headers.set('X-Robots-Tag', 'noindex, indexifembedded');
+                headers.append('Vary', 'Sec-Fetch-Dest');
+                return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
             }
 
             // 1.7. Normalize trailing slash for project details
