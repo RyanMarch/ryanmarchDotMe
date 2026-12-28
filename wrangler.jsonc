@@ -28,6 +28,9 @@
       "id": "43ab8eb463b442e58867023399ab85ce"
     }
   ],
+  "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG69PRZL75OtSHM5"
+  },
   "durable_objects": {
     "bindings": [
       {
