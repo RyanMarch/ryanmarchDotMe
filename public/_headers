@@ -79,6 +79,8 @@
 # ── Root HTML + sitemap: short cache so changes propagate quickly
 /
   Cache-Control: public, max-age=0, must-revalidate
+  # Points agents to the sitemap and the agent search endpoint (RFC 8288)
+  Link: </sitemap.xml>; rel="describedby"; type="application/xml", </.well-known/search>; rel="search"
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 /sitemap.xml
