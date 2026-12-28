@@ -313,6 +313,82 @@ describe('Cloudflare Worker Router & Redirect Tests', () => {
         expect(resFallback.htmlRewriterHandlers.map(h => h.selector)).not.toContain('#project-detail-area');
     });
 
+    it('should root the write-up and preload media paths so crawlers that ignore <base> resolve them', async () => {
+        const baseFetch = mockEnv.ASSETS.fetch.getMockImplementation();
+        mockEnv.ASSETS.fetch.mockImplementation((req) => {
+            if (new URL(req.url).pathname === '/content/icon-studio/') {
+                return Promise.resolve(new Response('<source srcset="content/icon-studio/images/a-360.avif 360w, content/icon-studio/images/a.avif 1200w"><img src="content/icon-studio/images/a.webp" alt="content/ here"><video poster="./content/icon-studio/images/p.avif"></video><a href="https://example.com/content/x">x</a>', {
+                    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+                }));
+            }
+            return baseFetch(req);
+        });
+
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/icon-studio/'), mockEnv);
+        const handlerFor = (selector) => res.htmlRewriterHandlers.find(h => h.selector === selector).handler;
+
+        let html = '';
+        handlerFor('#project-detail-area').element({
+            setAttribute: vi.fn(),
+            removeAttribute: vi.fn(),
+            setInnerContent: (value) => { html = value; }
+        });
+        expect(html).toContain('srcset="/content/icon-studio/images/a-360.avif 360w, /content/icon-studio/images/a.avif 1200w"');
+        expect(html).toContain('src="/content/icon-studio/images/a.webp" alt="content/ here"');
+        expect(html).toContain('poster="/content/icon-studio/images/p.avif"');
+        expect(html).toContain('href="https://example.com/content/x"');
+        // Includes the "Keep exploring" thumbnail in the footer
+        expect(html).not.toMatch(/(src|srcset)="content\//);
+
+        const preload = {};
+        handlerFor('link#lcp-preload').element({ setAttribute: (k, v) => { preload[k] = v; }, remove: vi.fn() });
+        expect(preload.imagesrcset).not.toMatch(/(^|, )content\//);
+    });
+
+    it('should permanently redirect content paths that a crawler resolved under /project/<id>/', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/project/aasc-analytics/content/aasc-analytics/images/aasc-search-console.png'), mockEnv);
+        expect(res.status).toBe(301);
+        expect(res.headers.get('location')).toBe('https://ryanmarch.me/content/aasc-analytics/images/aasc-search-console.png');
+    });
+
+    it('should redirect the old portfolio title card to its current image', async () => {
+        const res = await worker.fetch(new Request('https://ryanmarch.me/storage/Portfolio/masterpieceTitleCard.jpg'), mockEnv);
+        expect(res.status).toBe(301);
+        expect(res.headers.get('location')).toBe('https://ryanmarch.me/content/making-of-a-masterpiece/images/masterpieceTitleCard.webp');
+    });
+
+    describe('embed-only diagram page', () => {
+        const page = 'https://ryanmarch.me/content/rentpress-data-hub/data-hub-diagram';
+        const get = (url, dest) => worker.fetch(new Request(url, dest ? { headers: { 'Sec-Fetch-Dest': dest } } : undefined), mockEnv);
+
+        beforeEach(() => {
+            mockEnv.ASSETS.fetch.mockImplementation((req) => Promise.resolve(
+                new URL(req.url).pathname === '/content/rentpress-data-hub/data-hub-diagram'
+                    ? new Response('diagram', { headers: { 'Content-Type': 'text/html', 'X-Frame-Options': 'SAMEORIGIN' } })
+                    : new Response('', { status: 307 })
+            ));
+        });
+
+        it('sends someone who navigates to it to the write-up, without letting that be cached', async () => {
+            for (const url of [page, `${page}.html`]) {
+                const res = await get(url, 'document');
+                expect(res.status).toBe(302);
+                expect(res.headers.get('location')).toBe('https://ryanmarch.me/project/rentpress-data-hub/');
+                expect(res.headers.get('cache-control')).toBe('no-store');
+            }
+        });
+
+        it('still serves it inside a frame, and to crawlers, as a page not to be indexed on its own', async () => {
+            for (const res of [await get(`${page}.html`, 'iframe'), await get(`${page}.html?lightbox=true`, 'iframe'), await get(`${page}.html`)]) {
+                expect(res.status).toBe(200);
+                expect(await res.text()).toBe('diagram');
+                expect(res.headers.get('x-robots-tag')).toBe('noindex, indexifembedded');
+                expect(res.headers.get('vary')).toContain('Sec-Fetch-Dest');
+                expect(res.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+            }
+        });
+    });
+
     it('should server-render crawlable project links on the homepage', async () => {
         const res = await worker.fetch(new Request('https://ryanmarch.me/'), mockEnv);
         expect(res.status).toBe(200);

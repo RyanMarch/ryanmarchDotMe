@@ -21,6 +21,19 @@ function rewriteMediaUrls(html) {
     return html.replace(R2_MEDIA_RE, '$1="https://media.ryanmarch.me/$2"');
 }
 
+// Some crawlers ignore <base href="/"> and would read "content/..." on a /project/<id>/ page as
+// /project/<id>/content/..., so anything sent in the HTML is rooted at "/".
+function rootContentList(value) {
+    return value.replace(/(^|,\s*)(?:\.\/)?content\//g, '$1/content/');
+}
+
+function rootContentPaths(html) {
+    return html.replace(/\b(src|href|poster|srcset)="([^"]*)"/g, (_, attr, value) => `${attr}="${rootContentList(value)}"`);
+}
+
+// Pages that exist only to be framed inside a write-up, mapped to that write-up's project.
+const EMBED_PAGES = { '/content/rentpress-data-hub/data-hub-diagram': 'rentpress-data-hub' };
+
 function escapeHtml(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -218,7 +231,7 @@ class PreloadRewriter {
         // Data-driven variants (imageWidths in project-data.js) take priority over the legacy list below.
         const responsive = buildImageSrcset(this.project);
         if (responsive) {
-            element.setAttribute('imagesrcset', responsive.srcset);
+            element.setAttribute('imagesrcset', rootContentList(responsive.srcset));
             element.setAttribute('imagesizes', responsive.sizes);
             return;
         }
@@ -260,7 +273,7 @@ class PreloadRewriter {
             const srcset = `${smImage} ${T}w, ${imagePath} ${H}w`;
             const sizes = `(max-width: 700px) 90vw, (max-width: 1050px) 45vw, ${this.project.size === "large" ? "500px" : "300px"}`;
 
-            element.setAttribute('imagesrcset', srcset);
+            element.setAttribute('imagesrcset', rootContentList(srcset));
             element.setAttribute('imagesizes', sizes);
         } else {
             // Remove srcset and sizes if not a multi-size image
@@ -456,6 +469,12 @@ export default {
                 }
             }
 
+            // 1.1. A crawler that resolved a relative media path against the project page (see rootContentPaths)
+            const nestedContent = cleanPath.match(/^\/project\/[^/]+(\/content\/.+)$/i);
+            if (nestedContent) {
+                return Response.redirect(`${redirectOrigin}${nestedContent[1]}${url.search}`, 301);
+            }
+
             // 1.2. Check standard redirects next
             const redirectMatch = redirects.find(r => normalizePath(r.source).toLowerCase() === cleanPath.toLowerCase());
             if (redirectMatch) {
@@ -464,6 +483,20 @@ export default {
                     targetUrl.searchParams.set(key, value);
                 }
                 return Response.redirect(targetUrl.toString(), redirectMatch.permanent ? 301 : 302);
+            }
+
+            // 1.5. Embed-only pages: visiting one goes to its write-up; framed (or crawled) it is served but not indexed alone.
+            const embedPath = cleanPath.toLowerCase().replace(/\.html$/, '');
+            if (Object.hasOwn(EMBED_PAGES, embedPath)) {
+                if (request.headers.get('sec-fetch-dest') === 'document') {
+                    return new Response(null, { status: 302, headers: { 'Location': `${redirectOrigin}/project/${EMBED_PAGES[embedPath]}/`, 'Cache-Control': 'no-store' } });
+                }
+                // Ask for the extensionless asset so ".html" is answered directly instead of with another redirect
+                const asset = await env.ASSETS.fetch(new Request(`${assetHost}${embedPath}${url.search}`, request));
+                const headers = new Headers(asset.headers);
+                headers.set('X-Robots-Tag', 'noindex, indexifembedded');
+                headers.append('Vary', 'Sec-Fetch-Dest');
+                return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
             }
 
             // 1.7. Normalize trailing slash for project details
@@ -557,7 +590,7 @@ export default {
                     const raw = await writeupRes.text();
                     // Guard against SPA fallback returning index.html for a missing fragment
                     if (raw.trim() && !/^\s*<!doctype\b|<html\b/i.test(raw)) {
-                        ssrWriteup = rewriteMediaUrls(raw) + '\n' + buildSsrFooter(project, myProjects);
+                        ssrWriteup = rootContentPaths(rewriteMediaUrls(raw) + '\n' + buildSsrFooter(project, myProjects));
                     }
                 }
 
