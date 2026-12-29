@@ -507,6 +507,20 @@ main {
 
     .bio-module .profile-links {
         padding-left: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        max-width: 26rem;
+    }
+
+    /* Three equal tiles, icon over label, so they fit the narrowest phones with a full-size tap target */
+    .top-row .bio-module .profile-links .profile-btn {
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.75rem 0.25rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        font-size: 0.875rem;
     }
 }
 
