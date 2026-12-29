@@ -1101,7 +1101,7 @@ async function uploadImage() {
                     const checkData = await checkRes.json();
                     existingSha = checkData.sha;
                 }
-            } catch (e) {}
+            } catch { /* no existing file to take a sha from */ }
 
             const res = await fetch('/api/admin/file', {
                 method: 'POST',
