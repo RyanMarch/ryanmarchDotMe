@@ -331,7 +331,9 @@
         // Slim header scroll trigger
         (function () {
             const slimHeader = document.getElementById('slim-header');
-            const topRow = document.querySelector('.top-row');
+            // On project pages .top-row starts out parked in a <template>
+            const topRow = document.querySelector('.top-row') || Array.from(document.querySelectorAll('template[data-home]'),
+                template => template.content.querySelector('.top-row')).find(Boolean);
 
             if (slimHeader && topRow) {
                 const observer = new IntersectionObserver(

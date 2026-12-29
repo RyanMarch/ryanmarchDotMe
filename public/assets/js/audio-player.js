@@ -197,7 +197,7 @@ export function initializeCustomAudioPlayers(container, projectId) {
                 isSeeking = false;
                 try {
                     progressBarContainer.releasePointerCapture(e.pointerId);
-                } catch (_) {}
+                } catch { /* the pointer is already released */ }
             };
 
             progressBarContainer.addEventListener('pointerup', stopSeek);
@@ -260,7 +260,7 @@ export function initializeCustomAudioPlayers(container, projectId) {
                 volumeSliderContainer.classList.remove('is-dragging');
                 try {
                     volumeSliderContainer.releasePointerCapture(e.pointerId);
-                } catch (_) {}
+                } catch { /* the pointer is already released */ }
             };
 
             volumeSliderContainer.addEventListener('pointerup', stopVolDrag);

@@ -147,7 +147,6 @@ describe('Custom Audio Player Behavior', () => {
     it('should seek audio on progress bar click and pointer drag', () => {
         initializeCustomAudioPlayers(container);
         const progressBarContainer = container.querySelector('.player-progress-container');
-        const progressBar = container.querySelector('.player-progress-bar');
 
         Object.defineProperty(globalAudio.audio, 'duration', { value: 100, writable: true, configurable: true });
         Object.defineProperty(globalAudio.audio, 'currentTime', { value: 0, writable: true, configurable: true });
